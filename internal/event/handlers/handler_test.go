@@ -14,13 +14,19 @@ func TestGetEventWithPayloadFromMsg(t *testing.T) {
 	assert.NoError(t, err)
 	assert.NotNil(t, ep)
 
-	assert.Equal(t, ep.Payload.CapabilityId, "")
-	assert.Equal(t, ep.Payload.MemberEmail, "")
+	assert.Equal(t, "", ep.Type)
+	assert.Equal(t, "", ep.MessageId)
+	assert.Equal(t, "", ep.Payload.CapabilityID)
+	assert.Equal(t, "", ep.Payload.MembershipID)
+	assert.Equal(t, "", ep.Payload.UserID)
 
-	ep, err = GetEventWithPayloadFromMsg[memberJoinedCapability]([]byte("{\"eventName\":\"capability_created\",\"version\":\"0.1\",\"payload\":{\"capabilityId\":\"9999\", \"memberEmail\": \"dummy@dfds.cloud\"}}"))
+	ep, err = GetEventWithPayloadFromMsg[memberJoinedCapability]([]byte(`{"type":"user-has-joined-capability","messageId":"event-123","data":{"capabilityId":"9999","membershipId":"membership-456","userId":"dummy@dfds.cloud"}}`))
 	assert.NoError(t, err)
 	assert.NotNil(t, ep)
 
-	assert.Equal(t, ep.Payload.CapabilityId, "9999")
-	assert.Equal(t, ep.Payload.MemberEmail, "dummy@dfds.cloud")
+	assert.Equal(t, "user-has-joined-capability", ep.Type)
+	assert.Equal(t, "event-123", ep.MessageId)
+	assert.Equal(t, "9999", ep.Payload.CapabilityID)
+	assert.Equal(t, "membership-456", ep.Payload.MembershipID)
+	assert.Equal(t, "dummy@dfds.cloud", ep.Payload.UserID)
 }
