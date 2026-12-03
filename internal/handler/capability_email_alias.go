@@ -133,6 +133,9 @@ func CapabilityEmailAliasHandler(ctx context.Context) error {
 		return err
 	}
 
+	if _, err := capabilityCleanupRoots(capabilities); err != nil {
+		return err
+	}
 	handler.Cache.Capabilities = filterIgnoredMembers(capabilities)
 
 	// Get aliases from Exchange
@@ -145,6 +148,10 @@ func CapabilityEmailAliasHandler(ctx context.Context) error {
 
 	if len(aliases) == 0 {
 		return errors.New("0 aliases returned from Exchange Online. This is not expected behaviour")
+	}
+
+	if err := cleanupCapabilityAliases(ctx, capabilities, aliases, ssuClient.RemoveAlias); err != nil {
+		return err
 	}
 
 	metricTotalEmailAliasCount.Set(float64(len(aliases)))

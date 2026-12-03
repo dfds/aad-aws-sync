@@ -38,6 +38,9 @@ func Capsvc2AadHandler(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	if _, err := capabilityCleanupRoots(capabilities); err != nil {
+		return err
+	}
 	capabilities = filterIgnoredMembers(capabilities)
 
 	azureClient := azure.NewAzureClient(azure.Config{
@@ -58,6 +61,11 @@ func Capsvc2AadHandler(ctx context.Context) error {
 	}
 
 	aUnitMembers, err := azureClient.GetAdministrativeUnitMembers(aUnit.ID)
+	if err != nil {
+		return err
+	}
+
+	err = cleanupCapabilityGroups(ctx, capabilities, aUnitMembers, azureClient.DeleteGroup)
 	if err != nil {
 		return err
 	}
