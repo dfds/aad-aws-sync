@@ -343,6 +343,27 @@ func (c *Client) CreateAdministrativeUnitGroup(ctx context.Context, requestPaylo
 	return &payload, nil
 }
 
+// DeleteGroup deletes the group itself, not just its administrative-unit membership.
+func (c *Client) DeleteGroup(ctx context.Context, groupID string) error {
+	req, err := http.NewRequestWithContext(ctx, http.MethodDelete, "https://graph.microsoft.com/v1.0/groups/"+url.PathEscape(groupID), nil)
+	if err != nil {
+		return err
+	}
+	if err := c.prepareHttpRequest(req); err != nil {
+		return err
+	}
+	resp, err := c.do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusNoContent || resp.StatusCode == http.StatusNotFound {
+		return nil
+	}
+	body, _ := io.ReadAll(resp.Body)
+	return unexpectedStatusError(fmt.Sprintf("DeleteGroup(%s)", groupID), resp.StatusCode, body)
+}
+
 func (c *Client) DeleteAdministrativeUnitGroup(aUnitId string, groupId string) error {
 	req, err := http.NewRequest("DELETE", fmt.Sprintf("https://graph.microsoft.com/v1.0/directory/administrativeUnits/%s/members/%s", aUnitId, groupId), nil)
 	if err != nil {
