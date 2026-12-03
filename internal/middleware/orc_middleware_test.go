@@ -3,15 +3,23 @@ package middleware
 import (
 	"context"
 	"github.com/gin-gonic/gin"
+	"github.com/prometheus/client_golang/prometheus"
 	"github.com/stretchr/testify/assert"
 	"go.dfds.cloud/orchestrator"
 	"sync"
 	"testing"
 )
 
+func newTestOrchestrator(t *testing.T) *orchestrator.Orchestrator {
+	t.Helper()
+	registerer := prometheus.DefaultRegisterer
+	prometheus.DefaultRegisterer = prometheus.NewRegistry()
+	t.Cleanup(func() { prometheus.DefaultRegisterer = registerer })
+	return orchestrator.NewOrchestrator(context.Background(), &sync.WaitGroup{}, "test")
+}
+
 func TestAddOrchestrator(t *testing.T) {
-	backgroundJobWg := &sync.WaitGroup{}
-	orc := orchestrator.NewOrchestrator(context.Background(), backgroundJobWg)
+	orc := newTestOrchestrator(t)
 
 	f := AddOrchestrator(orc)
 	assert.NotNil(t, f)
@@ -23,8 +31,7 @@ func TestAddOrchestrator(t *testing.T) {
 }
 
 func TestGetOrchestrator(t *testing.T) {
-	backgroundJobWg := &sync.WaitGroup{}
-	orc := orchestrator.NewOrchestrator(context.Background(), backgroundJobWg)
+	orc := newTestOrchestrator(t)
 
 	f := AddOrchestrator(orc)
 	assert.NotNil(t, f)
@@ -35,4 +42,5 @@ func TestGetOrchestrator(t *testing.T) {
 
 	gOrc := GetOrchestrator(gCtx)
 	assert.NotNil(t, gOrc)
+	assert.Same(t, orc, gOrc)
 }

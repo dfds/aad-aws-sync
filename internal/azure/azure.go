@@ -441,7 +441,7 @@ func (c *Client) AddGroupMember(groupId string, upn string) error {
 
 	if resp.StatusCode != 204 {
 		if resp.StatusCode == 404 {
-			return AdUserNotFound.New(fmt.Sprintf("User %s not found, skipping", upn))
+			return AdUserNotFound.New("User %s not found, skipping", upn)
 		}
 
 		if resp.StatusCode == 403 {
@@ -453,7 +453,7 @@ func (c *Client) AddGroupMember(groupId string, upn string) error {
 			return nil
 		}
 
-		return HttpError.New(fmt.Sprintf("Unexpected HTTP response. Status code: %d", resp.StatusCode))
+		return HttpError.New("Unexpected HTTP response. Status code: %d", resp.StatusCode)
 	}
 
 	return nil
@@ -488,7 +488,7 @@ func (c *Client) DeleteGroupMember(groupId string, memberId string) error {
 			return nil
 		}
 
-		return HttpError.New(fmt.Sprintf("Unexpected HTTP response. Status code: %d", resp.StatusCode))
+		return HttpError.New("Unexpected HTTP response. Status code: %d", resp.StatusCode)
 	}
 
 	return nil
@@ -663,7 +663,7 @@ func (c *Client) GetGroupMembers(id string) (*GroupMembers, error) {
 
 	if resp.StatusCode == http.StatusNotFound {
 		// A newly created group can briefly 404 here due to Graph replication lag
-		return nil, HttpError404.New(fmt.Sprintf("GetGroupMembers(%s): %s", id, strings.TrimSpace(string(rawData))))
+		return nil, HttpError404.New("GetGroupMembers(%s): %s", id, strings.TrimSpace(string(rawData)))
 	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, unexpectedStatusError(fmt.Sprintf("GetGroupMembers(%s)", id), resp.StatusCode, rawData)
